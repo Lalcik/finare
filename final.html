@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СИСТЕМА ВЗЛОМАНА // ФИНАЛ</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Моноширинный шрифт с поддержкой кириллицы -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #07080a;
+            --accent-red: #ff2a55;
+            --accent-green: #00ff66;
+            --accent-blue: #0088ff;
+            --accent-gold: #ffd700;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #d1d5db;
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+        }
+
+        /* Эффект старого CRT-монитора (сканлайны) */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Лёгкий шум/зернистость */
+        .noise-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 49;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Холст для конфетти */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Эффект глитча для заголовка */
+        .glitch-text {
+            text-shadow: 2px 0 rgba(255, 42, 85, 0.65), -2px 0 rgba(0, 136, 255, 0.65);
+        }
+
+        /* Свечение для RGB и золотых акцентов */
+        .glow-red { box-shadow: 0 0 15px rgba(255, 42, 85, 0.3); }
+        .glow-green { box-shadow: 0 0 15px rgba(0, 255, 102, 0.3); }
+        .glow-blue { box-shadow: 0 0 15px rgba(0, 136, 255, 0.3); }
+        .glow-gold { box-shadow: 0 0 25px rgba(255, 215, 0, 0.25); }
+
+        /* Мигающий курсор */
+        .blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Плавное появление */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Печать «ПОДТВЕРЖДЕНО» */
+        .stamp {
+            transform: rotate(-12deg);
+            border: 3px double var(--accent-red);
+            color: var(--accent-red);
+            text-shadow: 0 0 8px rgba(255, 42, 85, 0.4);
+            box-shadow: inset 0 0 8px rgba(255, 42, 85, 0.2), 0 0 8px rgba(255, 42, 85, 0.2);
+        }
+
+        /* Стили для печати сертификата */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .crt-overlay, .noise-bg, #confetti-canvas, #main-card, #modal-actions, #modal-close-btn {
+                display: none !important;
+            }
+            #certificate-modal {
+                position: static !important;
+                display: block !important;
+                background: none !important;
+                padding: 0 !important;
+            }
+            #certificate-paper {
+                background: #ffffff !important;
+                color: #111111 !important;
+                border: 4px double #333333 !important;
+                box-shadow: none !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+            #certificate-paper * {
+                color: #111111 !important;
+                text-shadow: none !important;
+            }
+            .stamp {
+                border-color: #cc0022 !important;
+                color: #cc0022 !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Фоновые эффекты CRT и шума -->
+    <div class="crt-overlay"></div>
+    <div class="noise-bg"></div>
+
+    <!-- Canvas для праздничного конфетти -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ОСНОВНАЯ КАРТОЧКА ФИНАЛА -->
+    <main id="main-card" class="w-full max-w-2xl z-10 my-auto fade-in">
+        <div class="bg-[#0d0f14]/95 border border-[#00ff66]/40 rounded-xl p-6 sm:p-10 shadow-2xl backdrop-blur-sm">
+
+            <!-- Верхняя строка статуса и RGB индикаторы -->
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800/80">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#ff2a55] glow-red inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#00ff66] glow-green inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#0088ff] glow-blue inline-block"></span>
+                </div>
+                <span class="text-xs text-[#00ff66] font-bold tracking-widest uppercase">STATUS: UNLOCKED // 100%</span>
+            </div>
+
+            <!-- Заголовок финала -->
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-wider glitch-text mb-4">
+                СИСТЕМА ВЗЛОМАНА // ФИНАЛ<span class="blink text-[#00ff66]">_</span>
+            </h1>
+
+            <!-- Основная фраза -->
+            <p class="text-base sm:text-xl text-[#00ff66] font-bold leading-snug mb-4">
+                Поздравляю с потраченным временем! Молодец, что дошёл до конца.
+            </p>
+
+            <!-- Отсылка к прошлым этапам -->
+            <div class="bg-[#07080a] border-l-4 border-[#0088ff] rounded-r-lg p-4 mb-6">
+                <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    Ты пробрался сквозь визуальный шум на картинке, расшифровал слово 
+                    <span class="text-white font-bold">ВРЕМЯ</span> 
+                    (<code class="text-[#00ff66] bg-[#00ff66]/10 px-1.5 py-0.5 rounded">.-- .-. . -- .-.-</code>) 
+                    и нашёл все три фрагмента 
+                    (<span class="text-[#ff2a55] font-bold">красный</span>, 
+                    <span class="text-[#00ff66] font-bold">зелёный</span>, 
+                    <span class="text-[#0088ff] font-bold">синий</span>).
+                </p>
+            </div>
+
+            <!-- Живой счётчик потраченного времени -->
+            <div class="bg-[#07080a] border border-gray-800 rounded-lg p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">На этой странице:</p>
+                    <p id="page-timer" class="text-lg sm:text-xl font-bold text-white tracking-wider">00 мин 00 сек</p>
+                </div>
+                <div class="sm:text-right border-t sm:border-t-0 sm:border-l border-gray-800 pt-3 sm:pt-0 sm:pl-5">
+                    <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">Примерное время квеста:</p>
+                    <p id="total-quest-timer" class="text-lg sm:text-xl font-bold text-[#ffd700] tracking-wider">14 мин 00 сек</p>
+                </div>
+            </div>
+
+            <!-- Секретное кодовое слово -->
+            <div class="bg-[#07080a] border border-[#ff2a55]/50 rounded-lg p-5 mb-7 glow-red">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
+                    <div>
+                        <span class="text-xs text-[#ff2a55] uppercase tracking-widest font-bold block mb-1">Секретное кодовое слово</span>
+                        <span id="secret-word" class="text-2xl sm:text-3xl font-bold text-white tracking-widest select-all">ТИШИНА-67</span>
+                    </div>
+                    <button 
+                        id="copy-btn"
+                        type="button"
+                        class="bg-[#ff2a55]/15 hover:bg-[#ff2a55]/25 text-[#ff2a55] border border-[#ff2a55]/70 hover:border-[#ff2a55] font-bold tracking-wider uppercase px-5 py-3 rounded-lg transition-all cursor-pointer active:scale-95 text-xs sm:text-sm whitespace-nowrap"
+                    >
+                        Скопировать код
+                    </button>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    Напиши это слово мне в личку, чтобы я точно знал, что ты дошёл до конца, а не сдался на картинке!
+                </p>
+            </div>
+
+            <!-- Главная кнопка «Забрать награду» -->
+            <button 
+                id="claim-reward-btn"
+                type="button"
+                class="w-full bg-gradient-to-r from-[#00ff66]/20 via-[#0088ff]/20 to-[#ff2a55]/20 hover:from-[#00ff66]/30 hover:via-[#0088ff]/30 hover:to-[#ff2a55]/30 text-white border border-[#ffd700]/70 hover:border-[#ffd700] font-bold tracking-widest uppercase px-6 py-4 rounded-xl transition-all cursor-pointer active:scale-[0.98] text-sm sm:text-base shadow-lg glow-gold flex items-center justify-center gap-2"
+            >
+                <span>🏆</span>
+                <span>Забрать награду</span>
+            </button>
+
+        </div>
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ОФИЦИАЛЬНЫЙ СЕРТИФИКАТ -->
+    <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        
+        <div id="certificate-paper" class="relative w-full max-w-xl bg-[#0b0d12] border-4 border-double border-[#ffd700] rounded-xl p-6 sm:p-10 shadow-2xl glow-gold fade-in text-center my-auto">
+            
+            <!-- Кнопка закрытия (крестик) -->
+            <button 
+                id="modal-close-btn" 
+                type="button" 
+                aria-label="Закрыть сертификат"
+                class="absolute top-3 right-3 text-gray-500 hover:text-white p-2 rounded-lg transition-colors cursor-pointer"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <!-- Декоративная RGB полоска -->
+            <div class="flex justify-center gap-1.5 mb-5">
+                <span class="w-10 h-1 rounded-full bg-[#ff2a55]"></span>
+                <span class="w-10 h-1 rounded-full bg-[#00ff66]"></span>
+                <span class="w-10 h-1 rounded-full bg-[#0088ff]"></span>
+            </div>
+
+            <p class="text-xs text-[#ffd700] tracking-[0.25em] uppercase font-bold mb-2">
+                Официальный документ // ARG-ARCHIVE
+            </p>
+
+            <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-wider mb-3">
+                СЕРТИФИКАТ
+            </h2>
+
+            <p class="text-sm sm:text-base text-[#00ff66] font-bold uppercase tracking-widest mb-6">
+                Мастера траты времени
+            </p>
+
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed mb-6">
+                Настоящим подтверждается, что данный пользователь успешно пережил визуальный шум, 
+                покорил азбуку Морзе (<span class="text-white font-bold">ВРЕМЯ</span>), не закрыл вкладку 
+                раньше срока и официально довёл дело до победного финала.
+            </p>
+
+            <!-- Данные сертификата -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left bg-[#07080a] border border-gray-800 rounded-lg p-4 mb-6 text-xs">
+                <div>
+                    <span class="text-gray-500 block">Дата прохождения:</span>
+                    <span id="cert-date" class="text-white font-bold">—</span>
+                </div>
+                <div>
+                    <span class="text-gray-500 block">Зафиксированное время:</span>
+                    <span id="cert-time" class="text-[#00ff66] font-bold">—</span>
+                </div>
+                <div>
+                    <span class="text-gray-500 block">Кодовое слово:</span>
+                    <span class="text-[#ff2a55] font-bold">ТИШИНА-67</span>
+                </div>
+                <div>
+                    <span class="text-gray-500 block">Статус проверки:</span>
+                    <span class="text-[#0088ff] font-bold">RGB // 3 из 3 найдено</span>
+                </div>
+            </div>
+
+            <!-- Печать «ПОДТВЕРЖДЕНО» -->
+            <div class="flex justify-center mb-6">
+                <div class="stamp px-5 py-2 rounded font-bold tracking-widest uppercase text-sm sm:text-base">
+                    ПОДТВЕРЖДЕНО
+                </div>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div id="modal-actions" class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button 
+                    id="print-cert-btn"
+                    type="button"
+                    class="bg-[#ffd700]/15 hover:bg-[#ffd700]/25 text-[#ffd700] border border-[#ffd700]/70 hover:border-[#ffd700] font-bold tracking-wider uppercase px-6 py-3 rounded-lg transition-all cursor-pointer active:scale-95 text-xs sm:text-sm"
+                >
+                    Скачать / Распечатать
+                </button>
+                <button 
+                    id="close-cert-btn"
+                    type="button"
+                    class="text-gray-400 hover:text-white border border-gray-700 hover:border-gray-500 px-6 py-3 rounded-lg transition-all cursor-pointer text-xs sm:text-sm"
+                >
+                    Закрыть
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ===========================
+        // 1. ЖИВОЙ СЧЁТЧИК ВРЕМЕНИ
+        // ===========================
+        const startTime = Date.now();
+        // Базовая симуляция времени, потраченного на предыдущих этапах (например, 14 минут)
+        const baseQuestOffsetSeconds = 14 * 60 + 23;
+
+        const pageTimerEl = document.getElementById('page-timer');
+        const totalQuestTimerEl = document.getElementById('total-quest-timer');
+        const certTimeEl = document.getElementById('cert-time');
+        const certDateEl = document.getElementById('cert-date');
+
+        function formatDuration(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(mins)} мин ${pad(secs)} сек`;
+        }
+
+        function updateTimers() {
+            const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+            pageTimerEl.textContent = formatDuration(elapsedSeconds);
+            totalQuestTimerEl.textContent = formatDuration(baseQuestOffsetSeconds + elapsedSeconds);
+        }
+
+        // Обновляем каждую секунду
+        updateTimers();
+        setInterval(updateTimers, 1000);
+
+        // ===========================
+        // 2. КОПИРОВАНИЕ КОДОВОГО СЛОВА
+        // ===========================
+        const copyBtn = document.getElementById('copy-btn');
+        const secretWordEl = document.getElementById('secret-word');
+
+        copyBtn.addEventListener('click', () => {
+            const textToCopy = secretWordEl.textContent.trim();
+            const tempInput = document.createElement('input');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = 'Скопировано!';
+            copyBtn.classList.add('border-[#00ff66]', 'text-[#00ff66]');
+            setTimeout(() => {
+                copyBtn.textContent = originalText;
+                copyBtn.classList.remove('border-[#00ff66]', 'text-[#00ff66]');
+            }, 2000);
+        });
+
+        // ===========================
+        // 3. МОДАЛЬНОЕ ОКНО СЕРТИФИКАТА
+        // ===========================
+        const claimRewardBtn = document.getElementById('claim-reward-btn');
+        const certModal = document.getElementById('certificate-modal');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const closeCertBtn = document.getElementById('close-cert-btn');
+        const printCertBtn = document.getElementById('print-cert-btn');
+
+        function openCertificate() {
+            // Подставляем текущую дату на русском
+            const now = new Date();
+            certDateEl.textContent = now.toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            // Фиксируем текущее суммарное время
+            const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+            certTimeEl.textContent = formatDuration(baseQuestOffsetSeconds + elapsedSeconds);
+
+            certModal.classList.remove('hidden');
+            launchConfetti();
+        }
+
+        function closeCertificate() {
+            certModal.classList.add('hidden');
+        }
+
+        claimRewardBtn.addEventListener('click', openCertificate);
+        modalCloseBtn.addEventListener('click', closeCertificate);
+        closeCertBtn.addEventListener('click', closeCertificate);
+        printCertBtn.addEventListener('click', () => window.print());
+
+        // Закрытие по клику на тёмный фон
+        certModal.addEventListener('click', (e) => {
+            if (e.target === certModal) {
+                closeCertificate();
+            }
+        });
+
+        // ===========================
+        // 4. АНИМАЦИЯ КОНФЕТТИ (CANVAS)
+        // ===========================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const confettiColors = ['#ff2a55', '#00ff66', '#0088ff', '#ffd700', '#ffffff'];
+
+        function launchConfetti() {
+            particles = [];
+            const count = 130;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height * -0.5 - 20,
+                    w: Math.random() * 8 + 4,
+                    h: Math.random() * 5 + 3,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    speedY: Math.random() * 3.5 + 2.5,
+                    speedX: (Math.random() - 0.5) * 2.5,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 8
+                });
+            }
+
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            let activeCount = 0;
+            particles.forEach((p) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                if (p.y < canvas.height + 20) {
+                    activeCount++;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            });
+
+            if (activeCount > 0) {
+                animationFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+    </script>
+</body>
+</html>
